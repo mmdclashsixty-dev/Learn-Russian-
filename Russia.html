@@ -18,25 +18,21 @@
     header { background-color: var(--surface); padding: 15px; text-align: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
     header h1 { font-size: 1.2rem; color: var(--primary); }
 
-    /* تب‌ها */
     .tabs { display: flex; background: var(--surface); position: fixed; bottom: 0; width: 100%; border-top: 1px solid var(--border); z-index: 10; }
     .tab-btn { flex: 1; padding: 12px 5px; background: none; border: none; color: var(--text-muted); font-size: 0.75rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.3s; }
     .tab-btn.active { color: var(--primary); border-top: 3px solid var(--primary); background: rgba(59,130,246,0.1); }
     .tab-btn span { font-size: 1.3rem; }
 
-    /* محتوای تب‌ها */
     .tab-content { display: none; padding: 15px; animation: fadeIn 0.3s ease; }
     .tab-content.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* جستجو */
     .search-box { display: flex; gap: 10px; margin-bottom: 15px; }
     input[type="text"] { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem; outline: none; }
     input[type="text"]:focus { border-color: var(--primary); }
     button.btn { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: 0.2s; }
     button.btn:active { background: var(--primary-hover); transform: scale(0.98); }
     
-    /* کارت‌های نتیجه */
     .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
     .word-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .word-title { font-size: 1.5rem; font-weight: bold; direction: ltr; text-align: left; }
@@ -53,7 +49,6 @@
     .colloc-item { background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px; border-right: 3px solid var(--success); direction: ltr; text-align: left; }
     .colloc-fa { direction: rtl; text-align: right; font-size: 0.8rem; color: var(--text-muted); margin-top: 5px; }
 
-    /* فلش کارت‌ها (حروف) */
     .flashcard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .flip-card { background-color: transparent; height: 160px; perspective: 1000px; cursor: pointer; }
     .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
@@ -66,7 +61,6 @@
     .flash-sound { font-size: 1rem; color: var(--warning); margin-top: 5px; }
     .flash-example { font-size: 0.85rem; direction: ltr; margin: 3px 0; color: var(--text); }
     
-    /* تنظیمات */
     .upload-area { border: 2px dashed var(--primary); border-radius: 12px; padding: 30px 15px; text-align: center; cursor: pointer; margin-bottom: 15px; }
     .upload-area input { display: none; }
     #status-msg { text-align: center; margin-top: 10px; font-size: 0.9rem; font-weight: bold; }
@@ -85,7 +79,6 @@
     <h1>📚 دیکشنری و فلش‌کارت روسی</h1>
 </header>
 
-<!-- ================= تب ۱: جستجوی آفلاین ================= -->
 <div id="tab-offline" class="tab-content active">
     <div class="search-box">
         <input type="text" id="q-offline" placeholder="کلمه روسی/انگلیسی..." autocomplete="off">
@@ -98,7 +91,6 @@
     </div>
 </div>
 
-<!-- ================= تب ۲: جستجوی آنلاین ================= -->
 <div id="tab-online" class="tab-content">
     <div class="search-box">
         <input type="text" id="q-online" placeholder="فارسی یا انگلیسی..." autocomplete="off">
@@ -108,15 +100,10 @@
     <div id="result-online"></div>
 </div>
 
-<!-- ================= تب ۳: فلش کارت حروف ================= -->
 <div id="tab-flashcards" class="tab-content">
-    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px; text-align:center;">
-        روی کارت بزنید تا برگردد. برای شنیدن صدا، روی بلندگو کلیک کنید.
-    </p>
     <div class="flashcard-grid" id="flashcard-grid"></div>
 </div>
 
-<!-- ================= تب ۴: تنظیمات ================= -->
 <div id="tab-settings" class="tab-content">
     <h3 style="margin-bottom: 15px; color: var(--primary);">مدیریت دیکشنری آفلاین</h3>
     <div class="upload-area" onclick="document.getElementById('fileInput').click()">
@@ -127,7 +114,6 @@
     <div id="status-msg"></div>
 </div>
 
-<!-- نوار پایین -->
 <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('offline', this)">
         <span>📴</span> آفلاین
@@ -151,12 +137,10 @@
         });
     }
 
-    // ================= دیکشنری‌ها و داده‌های اولیه =================
+    // ================= دیکشنری =================
     let OFFLINE_DICT = {};
-    let REVERSE_DICT = {}; // دیکشنری برعکس برای انگلیسی به روسی
     let isLoaded = false;
 
-    // داده‌های فلش‌کارت (۳۳ حرف الفبای روسی)
     const ALPHABET = [
         {l:"А а", n:"а", s:"آ", ex1:"мама (مامان)", ex2:"вода (آب)"},
         {l:"Б б", n:"бэ", s:"ب", ex1:"брат (برادر)", ex2:"хлеб (نان)"},
@@ -170,6 +154,209 @@
         {l:"И и", n:"и", s:"ای", ex1:"мир (صلح)", ex2:"книга (کتاب)"},
         {l:"Й й", n:"и краткое", s:"ی کوتاه", ex1:"чай (چای)", ex2:"мой (مال من)"},
         {l:"К к", n:"ка", s:"ک", ex1:"кто (چه کسی)", ex2:"кот (گربه)"},
+        {l:"Л л", n:"эль", s:"ل", ex1:"луна (ماه)", ex2:"стол (میز)"},
+        {l:"М м", n:"эм", s:"م", ex1:"мы (ما)", ex2:"молоко (شیر)"},
+        {l:"Н н", n:"эн", s:"ن", ex1:"нос (بینی)", ex2:"она (او)"},
+        {l:"О о", n:"о", s:"اُ / آ", ex1:"окно (پنجره)", ex2:"он (او)"},
+        {l:"П п", n:"пэ", s:"پ", ex1:"папа (پدر)", ex2:"суп (سوپ)"},
+        {l:"Р р", n:"эр", s:"ر لرزان", ex1:"рука (دست)", ex2:"сыр (پنیر)"},
+        {l:"С с", n:"эс", s:"س", ex1:"сок (آبمیوه)", ex2:"сын (پسر)"},
+        {l:"Т т", n:"тэ", s:"ت", ex1:"там (آنجا)", ex2:"топор (تبر)"},
+        {l:"У у", n:"у", s:"او", ex1:"утро (صبح)", ex2:"ухо (گوش)"},
+        {l:"Ф ф", n:"эф", s:"ف", ex1:"футбол (فوتبال)", ex2:"телефон (تلفن)"},
+        {l:"Х х", n:"ха", s:"خ", ex1:"хорошо (خوب)", ex2:"хлеб (نان)"},
+        {l:"Ц ц", n:"цэ", s:"تس", ex1:"цена (قیمت)", ex2:"отец (پدر)"},
+        {l:"Ч ч", n:"че", s:"چ", ex1:"час (ساعت)", ex2:"ночь (شب)"},
+        {l:"Ш ш", n:"ша", s:"ش", ex1:"школа (مدرسه)", ex2:"наш (مال ما)"},
+        {l:"Щ щ", n:"ща", s:"شچ", ex1:"щи (سوپ کلم)", ex2:"вещь (چیز)"},
+        {l:"Ъ ъ", n:"твёрдый", s:"صدا ندارد", ex1:"подъезд (ورودی)", ex2:"объект (موضوع)"},
+        {l:"Ы ы", n:"ы", s:"ای/ٸ", ex1:"ты (تو)", ex2:"сыр (پنیر)"},
+        {l:"Ь ь", n:"мягкий", s:"نرم‌کننده", ex1:"день (روز)", ex2:"мать (مادر)"},
+        {l:"Э э", n:"э", s:"اِ", ex1:"это (این)", ex2:"поэт (شاعر)"},
+        {l:"Ю ю", n:"ю", s:"یو", ex1:"юг (جنوب)", ex2:"люблю (دوست دارم)"},
+        {l:"Я я", n:"я", s:"یا", ex1:"я (من)", ex2:"семья (خانواده)"}
+    ];
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function buildFlashcards() {
+        const grid = document.getElementById('flashcard-grid');
+        let learnedCards = JSON.parse(localStorage.getItem('ru_learned') || "[]");
+        
+        ALPHABET.forEach((item, index) => {
+            const isLearned = learnedCards.includes(item.l);
+            const card = document.createElement('div');
+            card.className = 'flip-card';
+            card.onclick = function(e) {
+                if(e.target.tagName !== 'BUTTON') this.classList.toggle('flipped');
+            };
+            card.innerHTML = `
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <button class="learned-btn ${isLearned?'active':''}" onclick="toggleLearn('${item.l}', this)">★</button>
+                        <div class="flash-letter">${item.l}</div>
+                        <div class="flash-name">${item.n}</div>
+                        <button class="speak-btn" onclick="speak('${item.n}')">🔊</button>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="flash-sound">${item.s}</div>
+                        <div class="flash-example" onclick="speak('${item.ex1.split(' ')[0]}')">${item.ex1}</div>
+                        <div class="flash-example" onclick="speak('${item.ex2.split(' ')[0]}')">${item.ex2}</div>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function toggleLearn(letter, btn) {
+        let learnedCards = JSON.parse(localStorage.getItem('ru_learned') || "[]");
+        if(learnedCards.includes(letter)) {
+            learnedCards = learnedCards.filter(l => l !== letter);
+            btn.classList.remove('active');
+        } else {
+            learnedCards.push(letter);
+            btn.classList.add('active');
+        }
+        localStorage.setItem('ru_learned', JSON.stringify(learnedCards));
+    }
+
+    // ================= لود دیکشنری (بدون هنگ کردن) =================
+    window.addEventListener('DOMContentLoaded', () => {
+        buildFlashcards();
+        
+        // یک تاخیر کوچک برای اینکه UI اول لود شود
+        setTimeout(() => {
+            fetch('russian_dict.json')
+                .then(res => res.json())
+                .then(data => {
+                    OFFLINE_DICT = data;
+                    isLoaded = true;
+                    document.getElementById('auto-load-msg').innerHTML = `<span style="color:var(--success)">✅ دیکشنری آماده است (${Object.keys(OFFLINE_DICT).length.toLocaleString('fa-IR')} کلمه)</span>`;
+                })
+                .catch(err => {
+                    document.getElementById('auto-load-msg').innerHTML = `<span style="color:var(--danger)">⚠️ فایل آفلاین لود نشد. لطفا به تب تنظیمات بروید.</span>`;
+                });
+        }, 500);
+    });
+
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            try {
+                OFFLINE_DICT = JSON.parse(event.target.result);
+                isLoaded = true;
+                document.getElementById('status-msg').innerHTML = `<span style="color:var(--success)">✅ دیکشنری بارگذاری شد!</span>`;
+                document.getElementById('auto-load-msg').innerHTML = `<span style="color:var(--success)">✅ دیکشنری آماده است.</span>`;
+            } catch (err) {
+                document.getElementById('status-msg').innerHTML = `<span style="color:var(--danger)">❌ خطا در خواندن فایل</span>`;
+            }
+        };
+        reader.readAsText(file, 'utf-8');
+    });
+
+    // ================= جستجوی آفلاین =================
+    document.getElementById('btn-offline').addEventListener('click', () => {
+        const query = document.getElementById('q-offline').value.trim().toLowerCase();
+        const resDiv = document.getElementById('result-offline');
+        
+        if (!query) return;
+        if (!isLoaded) {
+            resDiv.innerHTML = `<div class="result-card" style="color:var(--danger)">⚠️ دیکشنری هنوز لود نشده است. کمی صبر کنید یا فایل را در تنظیمات بارگذاری کنید.</div>`;
+            return;
+        }
+
+        const isRussian = /[\u0400-\u04FF]/.test(query);
+        
+        if (isRussian) {
+            const entry = OFFLINE_DICT[query];
+            if (entry) {
+                resDiv.innerHTML = renderCard(query, entry, 'آفلاین');
+            } else {
+                resDiv.innerHTML = `<div class="result-card">کلمه <b>${query}</b> در دیکشنری یافت نشد.</div>`;
+            }
+        } else {
+            // جستجوی سریع انگلیسی به روسی (بدون ساخت دیکشنری برعکس)
+            let ruMatches = [];
+            for (let ru in OFFLINE_DICT) {
+                if (OFFLINE_DICT[ru].translations && OFFLINE_DICT[ru].translations.some(t => t.toLowerCase() === query)) {
+                    ruMatches.push(ru);
+                    if (ruMatches.length >= 10) break; 
+                }
+            }
+            
+            if (ruMatches.length > 0) {
+                let html = `<div class="result-card"><div class="section-title">معادل‌های روسی برای "${query}":</div>`;
+                ruMatches.forEach(ruWord => {
+                    html += `
+                        <div class="meaning" style="border-bottom:1px solid var(--border); padding:10px 0; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:1.2rem; font-weight:bold; color:var(--primary);">${ruWord}</span>
+                            <button class="speak-btn" onclick="speak('${ruWord}')">🔊</button>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                resDiv.innerHTML = html;
+            } else {
+                resDiv.innerHTML = `<div class="result-card">کلمه <b>${query}</b> یافت نشد. (برای جستجوی فارسی از تب آنلاین استفاده کنید).</div>`;
+            }
+        }
+    });
+
+    // ================= جستجوی آنلاین =================
+    document.getElementById('btn-online').addEventListener('click', async () => {
+        const query = document.getElementById('q-online').value.trim();
+        const resDiv = document.getElementById('result-online');
+        const loader = document.getElementById('loader-online');
+        
+        if (!query) return;
+        resDiv.innerHTML = '';
+        loader.style.display = 'block';
+
+        const isRussian = /[\u0400-\u04FF]/.test(query);
+        const isPersian = /[\u0600-\u06FF]/.test(query);
+        
+        try {
+            let langPair = isRussian ? "ru|fa" : (isPersian ? "fa|ru" : "en|ru");
+            const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(query)}&langpair=${langPair}`);
+            const data = await response.json();
+            
+            if(data.responseStatus === 200) {
+                let translatedText = data.responseData.translatedText;
+                
+                let html = `
+                <div class="result-card">
+                    <div class="word-header">
+                        <div>
+                            <div class="word-title">${query}</div>
+                        </div>
+                        <button class="speak-btn" onclick="speak('${isRussian ? query : translatedText}')" title="پخش تلفظ">🔊</button>
+                    </div>
+                    <span class="badge">آنلاین (مترجم)</span>
+                    <div class="section-title">ترجمه:</div>
+                    <div class="meaning ${isPersian ? 'fa' : ''}" style="font-size:1.2rem; color:var(--success);">${translatedText}</div>
+                `;
+
+                if (isRussian && isLoaded && OFFLINE_DICT[query.toLowerCase()]) {
+                    const entry = OFFLINE_DICT[query.toLowerCase()];
+                    if (entry.synonyms && entry.synonyms.length) html += `<div class="section-title">مترادف‌ها:</div><div class="chips">${entry.synonyms.map(s => `<div class="chip">${s}</div>`).join('')}</div>`;
+                    if (entry.antonyms && entry.antonyms.length) html += `<div class="section-title">متضادها:</div><div class="chips">${entry.antonyms.map(a => `<div class="chip">${a}</div>`).join('')}</div>`;
+                    if (entry.collocations && entry.collocations.length) {
+                        html += `<div class="section-title">کالوکیشن‌ها:</div>`;
+                        entry.collocations.forEach(c => {
+                            html += `<div class="colloc-item"><div>${c.phrase}</div>${c.gloss ? `<div class="colloc-fa">${c.gloss}</div>` : ''}</div>`;
+                        });
+                    }
+                }
+                html += `</div>`;
+                resDiv.innerHT ex2:"кот (گربه)"},
         {l:"Л л", n:"эль", s:"ل", ex1:"луна (ماه)", ex2:"стол (میز)"},
         {l:"М м", n:"эм", s:"م", ex1:"мы (ما)", ex2:"молоко (شیر)"},
         {l:"Н н", n:"эн", s:"ن", ex1:"нос (بینی)", ex2:"она (او)"},
