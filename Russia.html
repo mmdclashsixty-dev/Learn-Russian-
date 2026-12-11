@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>دیکشنری هوشمند روسی</title>
+<!-- تنظیمات وب اپ (PWA) -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+    :root {
+        --bg: #0f172a; --surface: #1e293b; --surface-hover: #334155;
+        --primary: #3b82f6; --primary-hover: #2563eb; --text: #f8fafc;
+        --text-muted: #94a3b8; --border: #334155; --success: #10b981; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 70px; min-height: 100vh; }
+    
+    header { background-color: var(--surface); padding: 15px; text-align: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    header h1 { font-size: 1.2rem; color: var(--primary); }
+
+    .tabs { display: flex; background: var(--surface); position: fixed; bottom: 0; width: 100%; border-top: 1px solid var(--border); z-index: 10; }
+    .tab-btn { flex: 1; padding: 15px 5px; background: none; border: none; color: var(--text-muted); font-size: 0.8rem; cursor: pointer; transition: 0.3s; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .tab-btn.active { color: var(--primary); border-top: 3px solid var(--primary); background: rgba(59,130,246,0.1); }
+    .tab-btn span { font-size: 1.2rem; }
+
+    .tab-content { display: none; padding: 15px; animation: fadeIn 0.3s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .search-box { display: flex; gap: 10px; margin-bottom: 15px; }
+    input[type="text"] { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem; outline: none; }
+    input[type="text"]:focus { border-color: var(--primary); }
+    button.btn { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: 0.2s; }
+    button.btn:active { background: var(--primary-hover); transform: scale(0.98); }
+
+    .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .word-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .word-title { font-size: 1.5rem; font-weight: bold; direction: ltr; text-align: left; }
+    .word-translit { font-size: 0.9rem; color: var(--primary); direction: ltr; text-align: left; }
+    
+    .section-title { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; margin-top: 15px; font-weight: bold; }
+    .meaning { font-size: 1rem; line-height: 1.5; margin-bottom: 8px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; background: rgba(59,130,246,0.2); color: var(--primary); margin-right: 5px; }
+    
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { background: #0f172a; border: 1px solid var(--border); padding: 5px 10px; border-radius: 20px; font-size: 0.85rem; direction: ltr; }
+    
+    .colloc-item { background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px; border-right: 3px solid var(--success); direction: ltr; text-align: left; }
+    .colloc-fa { direction: rtl; text-align: right; font-size: 0.8rem; color: var(--text-muted); margin-top: 5px; }
+
+    .upload-area { border: 2px dashed var(--primary); border-radius: 12px; padding: 30px 15px; text-align: center; cursor: pointer; transition: 0.3s; }
+    .upload-area:active { background: rgba(59,130,246,0.1); }
+    .upload-area input { display: none; }
+    #status { text-align: center; margin-top: 10px; font-size: 0.9rem; font-weight: bold; }
+    
+    .loader { display: none; text-align: center; margin: 20px auto; border: 4px solid var(--surface-hover); border-top: 4px solid var(--primary); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    
+    .speak-btn { background: none; border: none; color: var(--primary); font-size: 1.5rem; cursor: pointer; padding: 5px; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📚 دیکشنری هوشمند روسی</h1>
+</header>
+
+<div id="tab-offline" class="tab-content active">
+    <div class="search-box">
+        <input type="text" id="q-offline" placeholder="کلمه روسی (مثلاً дом)..." autocomplete="off">
+        <button class="btn" id="btn-offline">جستجو</button>
+    </div>
+    <div id="result-offline">
+        <!-- پیام خوش‌آمدگویی و وضعیت لود خودکار -->
+        <div id="auto-load-msg" style="text-align:center; color:var(--text-muted); margin-top:20px;">
+            در حال تلاش برای بارگذاری خودکار دیکشنری...
+        </div>
+    </div>
+</div>
+
+<div id="tab-online" class="tab-content">
+    <div class="search-box">
+        <input type="text" id="q-online" placeholder="جستجو در اینترنت..." autocomplete="off">
+        <button class="btn" id="btn-online">جستجو</button>
+    </div>
+    <div id="loader-online" class="loader"></div>
+    <div id="result-online"></div>
+</div>
+
+<div id="tab-settings" class="tab-content">
+    <h3 style="margin-bottom: 15px; color: var(--primary);">مدیریت دیکشنری آفلاین</h3>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.6;">
+        اگر فایل <code>russian_dict.json</code> را کنار همین فایل HTML روی هاست قرار دهید، به صورت خودکار لود می‌شود. در غیر این صورت می‌توانید آن را دستی از حافظه گوشی انتخاب کنید.
+    </p>
+    
+    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept=".json">
+        <div style="font-size: 2rem; margin-bottom: 10px;">📂</div>
+        <div>برای انتخاب دستی فایل کلیک کنید</div>
+        <div id="fileStatus" style="margin-top: 10px; font-size: 0.8rem; color: var(--primary);"></div>
+    </div>
+    
+    <div id="status" style="margin-top: 20px;"></div>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('offline', this)">
+        <span>📴</span> آفلاین
+    </button>
+    <button class="tab-btn" onclick="switchTab('online', this)">
+        <span>🌐</span> آنلاین
+    </button>
+    <button class="tab-btn" onclick="switchTab('settings', this)">
+        <span>⚙️</span> تنظیمات
+    </button>
+</div>
+
+<script>
+    let OFFLINE_DICT = {};
+    let isLoaded = false;
+
+    // ================= ثبت Service Worker (برای کار در حالت آفلاین و اینترنت ملی) =================
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('Service Worker ثبت شد.', reg))
+                .catch(err => console.log('خطا در ثبت Service Worker:', err));
+        });
+    }
+
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        btnElement.classList.add('active');
+    }
+
+    // ================= لود خودکار فایل JSON (اگر در کنار HTML باشد) =================
+    window.addEventListener('DOMContentLoaded', () => {
+        fetch('russian_dict.json')
+            .then(response => {
+                if (!response.ok) throw new Error('فایل پیدا نشد');
+                return response.json();
+            })
+            .then(data => {
+                OFFLINE_DICT = data;
+                isLoaded = true;
+                document.getElementById('auto-load-msg').innerHTML = `<span style="color:var(--success)">✅ ${Object.keys(OFFLINE_DICT).length.toLocaleString('fa-IR')} کلمه به صورت خودکار بارگذاری شد!</span>`;
+                document.getElementById('status').innerHTML = `<span style="color:var(--success)">دیکشنری آماده است.</span>`;
+            })
+            .catch(err => {
+                document.getElementById('auto-load-msg').innerHTML = `<span style="color:var(--danger)">⚠️ بارگذاری خودکار ناموفق بود (فایل JSON پیدا نشد).<br>لطفاً به تب تنظیمات بروید و فایل را دستی انتخاب کنید.</span>`;
+            });
+    });
+
+    // بارگذاری دستی
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            document.getElementById('fileStatus').innerText = "در حال پردازش...";
+            setTimeout(() => {
+                try {
+                    OFFLINE_DICT = JSON.parse(event.target.result);
+                    isLoaded = true;
+                    document.getElementById('fileStatus').innerHTML = `<span style="color:var(--success)">✅ ${Object.keys(OFFLINE_DICT).length.toLocaleString('fa-IR')} کلمه بارگذاری شد!</span>`;
+                    document.getElementById('status').innerHTML = `<span style="color:var(--success)">دیکشنری آفلاین آماده است.</span>`;
+                    document.getElementById('auto-load-msg').innerHTML = `<span style="color:var(--success)">✅ دیکشنری با موفقیت بارگذاری شد. حالا جستجو کنید!</span>`;
+                } catch (err) {
+                    document.getElementById('fileStatus').innerHTML = `<span style="color:var(--danger)">❌ خطا در خواندن فایل</span>`;
+                }
+            }, 100);
+        };
+        reader.readAsText(file, 'utf-8');
+    });
+
+    // ================= جستجوی آفلاین =================
+    document.getElementById('btn-offline').addEventListener('click', () => {
+        const query = document.getElementById('q-offline').value.trim().toLowerCase();
+        const resDiv = document.getElementById('result-offline');
+        
+        if (!query) return;
+        if (!isLoaded) {
+            resDiv.innerHTML = `<div class="result-card" style="color:var(--danger)">⚠️ دیکشنری لود نشده است. به تب تنظیمات بروید.</div>`;
+            return;
+        }
+        const entry = OFFLINE_DICT[query];
+        if (entry) {
+            resDiv.innerHTML = renderCard(query, entry, 'آفلاین');
+        } else {
+            resDiv.innerHTML = `<div class="result-card">کلمه <b>${query}</b> در دیکشنری آفلاین یافت نشد.</div>`;
+        }
+    });
+
+    // ================= جستجوی آنلاین (AJAX) =================
+    document.getElementById('btn-online').addEventListener('click', async () => {
+        const query = document.getElementById('q-online').value.trim();
+        const resDiv = document.getElementById('result-online');
+        const loader = document.getElementById('loader-online');
+        
+        if (!query) return;
+        resDiv.innerHTML = '';
+        loader.style.display = 'block';
+
+        try {
+            const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/ru/${encodeURIComponent(query)}`);
+            if (!response.ok) throw new Error('یافت نشد');
+            const data = await response.json();
+            const apiData = data[0];
+            
+            const meanings = apiData.meanings.map(m => m.definitions[0].definition).join('؛ ');
+            const entry = {
+                translations: [meanings],
+                pos: apiData.meanings[0].partOfSpeech || '',
+                translit: apiData.phonetic || '',
+                synonyms: apiData.meanings.flatMap(m => m.synonyms || []),
+                antonyms: apiData.meanings.flatMap(m => m.antonyms || []),
+                collocations: []
+            };
+            resDiv.innerHTML = renderCard(query, entry, 'آنلاین');
+        } catch (error) {
+            resDiv.innerHTML = `<div class="result-card" style="color:var(--danger)">❌ خطا در ارتباط با سرور (شاید اینترنت ملی است!) یا کلمه یافت نشد.</div>`;
+        } finally {
+            loader.style.display = 'none';
+        }
+    });
+
+    function renderCard(word, data, source) {
+        let html = `
+        <div class="result-card">
+            <div class="word-header">
+                <div>
+                    <div class="word-title">${word}</div>
+                    ${data.translit ? `<div class="word-translit">${data.translit}</div>` : ''}
+                </div>
+                <button class="speak-btn" onclick="speak('${word}')" title="پخش تلفظ">🔊</button>
+            </div>
+            <span class="badge">${source}</span>
+        `;
+        if (data.translations && data.translations.length > 0) {
+            html += `<div class="section-title">معنی</div><div class="meaning">${data.translations.join(' ، ')}</div>`;
+        }
+        if (data.synonyms && data.synonyms.length > 0) {
+            html += `<div class="section-title">مترادف‌ها</div><div class="chips">${data.synonyms.map(s => `<div class="chip">${s}</div>`).join('')}</div>`;
+        }
+        if (data.antonyms && data.antonyms.length > 0) {
+            html += `<div class="section-title">متضادها</div><div class="chips">${data.antonyms.map(a => `<div class="chip">${a}</div>`).join('')}</div>`;
+        }
+        if (data.collocations && data.collocations.length > 0) {
+            html += `<div class="section-title">کالوکیشن‌ها</div>`;
+            data.collocations.forEach(c => {
+                html += `<div class="colloc-item"><div>${c.phrase}</div>${c.gloss ? `<div class="colloc-fa">${c.gloss}</div>` : ''}</div>`;
+            });
+        }
+        return html + `</div>`;
+    }
+
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    document.getElementById('q-offline').addEventListener('keypress', e => { if(e.key === 'Enter') document.getElementById('btn-offline').click(); });
+    document.getElementById('q-online').addEventListener('keypress', e => { if(e.key === 'Enter') document.getElementById('btn-online').click(); });
+</script>
+</body>
+</html>
